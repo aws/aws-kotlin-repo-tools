@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.konan.target.Family
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import java.io.File
+import java.util.Properties
 
 internal fun <T> Project.tryGetClass(className: String): Class<T>? {
     val classLoader = buildscript.classLoader
@@ -43,7 +44,26 @@ val Project.hasJvm: Boolean get() = hasCommon || hasJvmAndNative || files.any { 
 val Project.hasNative: Boolean get() = hasCommon || hasJvmAndNative || hasNativeAndWeb || files.any { it.name == "native" }
 val Project.hasJs: Boolean get() = hasCommon || files.any { it.name == "js" }
 val Project.hasJvmAndNative: Boolean get() = hasCommon || files.any { it.name == "jvmAndNative" }
-val Project.hasWasmJs: Boolean get() = hasCommon || hasNativeAndWeb || files.any { it.name == "wasmJs" }
+// With `aws.kotlin.wasm=true`, a project gets the wasmJs target if it has a `wasmJs/` or `nativeAndWeb/` source directory,
+// or `common/` (or `generated-src/`) sources and `aws.kotlin.wasmJs=true` in its OWN gradle.properties. Not every
+// module can target Wasm (modules whose common code uses the CRT, which has no wasmJs variant, cannot), so the
+// per-module setting is not read from a parent's gradle.properties (or the root's, for any module but the root), nor
+// from command-line, environment or local properties, any of which would turn it on for every module (including
+// container projects with no sources). A project that opts in needs every project it depends on to have the target
+// too. A `wasmJs/` or `nativeAndWeb/` directory always gives the target; `aws.kotlin.wasmJs=false` does not remove it.
+val Project.hasWasmJs: Boolean get() =
+    hasNativeAndWeb || files.any { it.name == "wasmJs" } || (hasCommon && ownGradleProperty(WASM_JS_OPT_IN_PROPERTY) == "true")
+
+const val WASM_JS_OPT_IN_PROPERTY = "aws.kotlin.wasmJs"
+
+/** True when a per-module wasmJs setting is present but neither "true" nor the explicit default "false". */
+internal fun isIgnoredWasmJsOptIn(value: String?): Boolean = value != null && value != "true" && value != "false"
+
+private fun Project.ownGradleProperty(name: String): String? {
+    val file = File(projectDir, "gradle.properties")
+    if (!file.isFile) return null
+    return Properties().apply { file.inputStream().use(::load) }.getProperty(name)?.trim()
+}
 
 /** Code shared by native and web (wasmJs today, js later) targets; only for modules with a nativeAndWeb/ folder. */
 val Project.hasNativeAndWeb: Boolean get() = files.any { it.name == "nativeAndWeb" }
@@ -146,8 +166,13 @@ fun Project.configureKmpTargets() {
 
         // FIXME Configure JS
 
-        if (hasWasmJs && WASM_ENABLED) {
+        if (WASM_ENABLED && hasWasmJs) {
             configureWasmJs()
+        } else if (WASM_ENABLED && isIgnoredWasmJsOptIn(ownGradleProperty(WASM_JS_OPT_IN_PROPERTY))) {
+            logger.warn(
+                "$path: ignoring $WASM_JS_OPT_IN_PROPERTY; it must be exactly \"true\" and the project needs a common " +
+                    "(or generated-src) source directory",
+            )
         }
 
         if (NATIVE_ENABLED) {
