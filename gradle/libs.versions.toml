@@ -2,19 +2,19 @@
 kotlin-version = "2.4.21"
 ktlint-version = "1.8.0"
 publish-plugin-version = "2.2.1"
-smithy-version = "1.74.1"
+smithy-version = "1.75.1"
 smithy-gradle-plugin-version = "1.5.0"
 coroutines-version = "1.11.0"
 slf4j-version = "2.0.20"
 okhttp-version = "5.5.0"
-kotlinx-serialization-version = "1.11.0"
+kotlinx-serialization-version = "1.13.0"
 proguard-version = "7.10.0"
 # Must match the Dokka version used by consuming repos (aws-sdk-kotlin, smithy-kotlin: 2.2.0).
 # A Dokka plugin links against dokka-base/dokka-core APIs that are version-coupled to the Dokka runtime.
-dokka-version = "2.2.0"
+dokka-version = "2.3.0"
 # The jsoup version dokka-base 2.2.0 depends on; dokka-lazy-load compiles against it and uses Dokka's copy at runtime.
 jsoup-version = "1.16.1"
-htmlunit-version = "5.7.0"
+htmlunit-version = "5.9.0"
 
 [libraries]
 ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint-version" }
