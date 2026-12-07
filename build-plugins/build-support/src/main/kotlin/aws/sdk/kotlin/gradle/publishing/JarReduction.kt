@@ -47,7 +47,14 @@ fun Project.configureJarReduction(group: String) {
                 outjars(layout.buildDirectory.file("proguard/$jarName"))
                 // Provide runtime classpath
                 val runtimeClasspath = project.configurations.findByName("jvmRuntimeClasspath") ?: project.configurations.findByName("runtimeClasspath")
-                libraryjars(runtimeClasspath)
+                // Skip the Gradle API jar's nested multi-release copies (impldep/META-INF/versions/), whose paths don't
+                // match their class names. Most are silenced by dontwarn("org.gradle.internal.impldep.**") below, but
+                // some aren't (e.g. org.gradle.process.internal.jvm.JvmProcessSupport in Gradle 9.9.3).
+                // A filter that mentions META-INF/versions disables ProGuard's default !META-INF/versions/**.
+                libraryjars(
+                    mapOf("filter" to "!META-INF/versions/**,!org/gradle/internal/impldep/META-INF/versions/**"),
+                    runtimeClasspath,
+                )
                 // Provide Java runtime
                 libraryjars(
                     fileTree("${System.getProperty("java.home")}/jmods") {
