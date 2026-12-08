@@ -54,6 +54,13 @@ class WasmJsOptOutTest {
     }
 
     @Test
+    fun `opting out a wasmJs-only project still configures KMP`() {
+        val project = project(projectDir("a", "wasmJs", gradleProperties = "aws.kotlin.wasmJs=false\n"))
+        assertFalse(project.hasWasmJs)
+        assertTrue(project.needsKmpConfigured)
+    }
+
+    @Test
     fun `only a value other than true or false is warned about`() {
         assertFalse(isInvalidWasmJsSetting(null))
         assertFalse(isInvalidWasmJsSetting("true"))

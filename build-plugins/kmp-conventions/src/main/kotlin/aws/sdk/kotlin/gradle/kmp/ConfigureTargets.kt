@@ -48,8 +48,9 @@ val Project.hasJvmAndNative: Boolean get() = hasCommon || files.any { it.name ==
 // A module gets wasmJs if it has common, `wasmJs/` or `nativeAndWeb/` sources, unless its own gradle.properties sets
 // `aws.kotlin.wasmJs=false`. Some modules (such as those whose common code uses the CRT) cannot build for Wasm. The
 // file is read directly because Gradle passes a module's properties down to its child projects.
-val Project.hasWasmJs: Boolean get() =
-    (hasCommon || hasNativeAndWeb || files.any { it.name == "wasmJs" }) && ownGradleProperty(WASM_JS_PROPERTY) != "false"
+val Project.hasWasmJs: Boolean get() = hasWasmJsSources && ownGradleProperty(WASM_JS_PROPERTY) != "false"
+
+private val Project.hasWasmJsSources: Boolean get() = hasCommon || hasNativeAndWeb || files.any { it.name == "wasmJs" }
 
 const val WASM_JS_PROPERTY = "aws.kotlin.wasmJs"
 
@@ -76,7 +77,7 @@ val Project.hasPosix: Boolean get() = hasNative || hasJvmAndNative || files.any 
  * Test if a project follows the convention and needs configured for KMP (used in handful of spots where we have a
  * subproject that is just a container for other projects but isn't a KMP project itself).
  */
-val Project.needsKmpConfigured: Boolean get() = hasCommon || hasJvm || hasNative || hasJs || hasJvmAndNative || hasWasmJs || hasNativeAndWeb || hasDesktop || hasLinux || hasApple || hasWindows || hasPosix
+val Project.needsKmpConfigured: Boolean get() = hasCommon || hasJvm || hasNative || hasJs || hasJvmAndNative || hasWasmJsSources || hasNativeAndWeb || hasDesktop || hasLinux || hasApple || hasWindows || hasPosix
 
 @OptIn(ExperimentalKotlinGradlePluginApi::class)
 fun Project.configureKmpTargets() {
