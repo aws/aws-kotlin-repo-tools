@@ -21,15 +21,13 @@ class WasmJsOptInTest {
         root.deleteRecursively()
     }
 
-    private fun projectDir(path: String, vararg dirs: String, gradleProperties: String? = null): File =
-        File(root, path).also { dir ->
-            dirs.forEach { File(dir, it).mkdirs() }
-            dir.mkdirs()
-            gradleProperties?.let { File(dir, "gradle.properties").writeText(it) }
-        }
+    private fun projectDir(path: String, vararg dirs: String, gradleProperties: String? = null): File = File(root, path).also { dir ->
+        dirs.forEach { File(dir, it).mkdirs() }
+        dir.mkdirs()
+        gradleProperties?.let { File(dir, "gradle.properties").writeText(it) }
+    }
 
-    private fun project(dir: File, parent: Project? = null): Project =
-        ProjectBuilder.builder().withProjectDir(dir).withName(dir.name).apply { parent?.let(::withParent) }.build()
+    private fun project(dir: File, parent: Project? = null): Project = ProjectBuilder.builder().withProjectDir(dir).withName(dir.name).apply { parent?.let(::withParent) }.build()
 
     @Test
     fun `a common project has no wasmJs target unless it opts in`() {

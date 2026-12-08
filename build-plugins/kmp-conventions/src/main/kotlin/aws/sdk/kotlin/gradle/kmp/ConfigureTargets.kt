@@ -44,6 +44,7 @@ val Project.hasJvm: Boolean get() = hasCommon || hasJvmAndNative || files.any { 
 val Project.hasNative: Boolean get() = hasCommon || hasJvmAndNative || hasNativeAndWeb || files.any { it.name == "native" }
 val Project.hasJs: Boolean get() = hasCommon || files.any { it.name == "js" }
 val Project.hasJvmAndNative: Boolean get() = hasCommon || files.any { it.name == "jvmAndNative" }
+
 // With `aws.kotlin.wasm=true`, a project gets the wasmJs target if it has a `wasmJs/` or `nativeAndWeb/` source directory,
 // or `common/` (or `generated-src/`) sources and `aws.kotlin.wasmJs=true` in its OWN gradle.properties. Not every
 // module can target Wasm (modules whose common code uses the CRT, which has no wasmJs variant, cannot), so the
