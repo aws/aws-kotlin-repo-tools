@@ -45,13 +45,9 @@ val Project.hasNative: Boolean get() = hasCommon || hasJvmAndNative || hasNative
 val Project.hasJs: Boolean get() = hasCommon || files.any { it.name == "js" }
 val Project.hasJvmAndNative: Boolean get() = hasCommon || files.any { it.name == "jvmAndNative" }
 
-// With `aws.kotlin.wasm=true`, a project gets the wasmJs target if it has a `wasmJs/` or `nativeAndWeb/` source directory,
-// or `common/` (or `generated-src/`) sources and `aws.kotlin.wasmJs=true` in its OWN gradle.properties. Not every
-// module can target Wasm (modules whose common code uses the CRT, which has no wasmJs variant, cannot), so the
-// per-module setting is not read from a parent's gradle.properties (or the root's, for any module but the root), nor
-// from command-line, environment or local properties, any of which would turn it on for every module (including
-// container projects with no sources). A project that opts in needs every project it depends on to have the target
-// too. A `wasmJs/` or `nativeAndWeb/` directory always gives the target; `aws.kotlin.wasmJs=false` does not remove it.
+// Modules opt in to wasmJs with `aws.kotlin.wasmJs=true` in their own gradle.properties, because some (such as those
+// whose common code uses the CRT) cannot build for Wasm. The file is read directly so the setting is not inherited.
+// Modules with a `wasmJs/` or `nativeAndWeb/` directory are always opted in.
 val Project.hasWasmJs: Boolean get() =
     hasNativeAndWeb || files.any { it.name == "wasmJs" } || (hasCommon && ownGradleProperty(WASM_JS_OPT_IN_PROPERTY) == "true")
 
