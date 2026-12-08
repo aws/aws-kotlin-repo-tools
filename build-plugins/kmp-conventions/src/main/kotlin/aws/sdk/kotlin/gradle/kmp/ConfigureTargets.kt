@@ -45,16 +45,16 @@ val Project.hasNative: Boolean get() = hasCommon || hasJvmAndNative || hasNative
 val Project.hasJs: Boolean get() = hasCommon || files.any { it.name == "js" }
 val Project.hasJvmAndNative: Boolean get() = hasCommon || files.any { it.name == "jvmAndNative" }
 
-// Modules opt in to wasmJs with `aws.kotlin.wasmJs=true` in their own gradle.properties, because some (such as those
-// whose common code uses the CRT) cannot build for Wasm. The file is read directly so the setting is not inherited.
-// Modules with a `wasmJs/` or `nativeAndWeb/` directory are always opted in.
+// A module gets wasmJs if it has common, `wasmJs/` or `nativeAndWeb/` sources, unless its own gradle.properties sets
+// `aws.kotlin.wasmJs=false`. Some modules (such as those whose common code uses the CRT) cannot build for Wasm. The
+// file is read directly because Gradle passes a module's properties down to its child projects.
 val Project.hasWasmJs: Boolean get() =
-    hasNativeAndWeb || files.any { it.name == "wasmJs" } || (hasCommon && ownGradleProperty(WASM_JS_OPT_IN_PROPERTY) == "true")
+    (hasCommon || hasNativeAndWeb || files.any { it.name == "wasmJs" }) && ownGradleProperty(WASM_JS_PROPERTY) != "false"
 
-const val WASM_JS_OPT_IN_PROPERTY = "aws.kotlin.wasmJs"
+const val WASM_JS_PROPERTY = "aws.kotlin.wasmJs"
 
-/** True when a per-module wasmJs setting is present but neither "true" nor the explicit default "false". */
-internal fun isIgnoredWasmJsOptIn(value: String?): Boolean = value != null && value != "true" && value != "false"
+/** True when a per-module wasmJs setting is present but is neither "true" nor "false". */
+internal fun isInvalidWasmJsSetting(value: String?): Boolean = value != null && value != "true" && value != "false"
 
 private fun Project.ownGradleProperty(name: String): String? {
     val file = File(projectDir, "gradle.properties")
@@ -163,13 +163,11 @@ fun Project.configureKmpTargets() {
 
         // FIXME Configure JS
 
+        if (WASM_ENABLED && isInvalidWasmJsSetting(ownGradleProperty(WASM_JS_PROPERTY))) {
+            logger.warn("$path: ignoring $WASM_JS_PROPERTY; it must be \"true\" or \"false\"")
+        }
         if (WASM_ENABLED && hasWasmJs) {
             configureWasmJs()
-        } else if (WASM_ENABLED && isIgnoredWasmJsOptIn(ownGradleProperty(WASM_JS_OPT_IN_PROPERTY))) {
-            logger.warn(
-                "$path: ignoring $WASM_JS_OPT_IN_PROPERTY; it must be exactly \"true\" and the project needs a common " +
-                    "(or generated-src) source directory",
-            )
         }
 
         if (NATIVE_ENABLED) {
