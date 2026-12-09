@@ -55,6 +55,9 @@ To use a local version of the plugin in downstream projects (such as `smithy-kot
 * `:build-plugins:dokka-lazy-load` - Dokka plugin that replaces the monolithic `navigation.html` with a lazily loaded navigation pane
 * `:build-plugins:dokka-markdown`  - Plugin that adds a Markdown (GitHub Flavored Markdown) publication to Dokka
 * `:build-plugins:kmp-conventions` - Plugin that applies common conventions for KMP projects (source sets, targets, etc)
+  * Kotlin/Wasm (`wasmJs`) is off by default. `aws.kotlin.wasm=true` turns it on for the build, and every module with
+    `common/`, `wasmJs/` or `nativeAndWeb/` sources gets the target. A module opts out with `aws.kotlin.wasmJs=false`
+    in its own `gradle.properties`.
 * `:build-plugins:smithy-build`    - Opinionated plugin that wraps the `smithy-base` plugin with a DSL for generating projections dynamically
 * `:ktlint-rules`                  - Custom ktlint rules (consumed by `build-support` at runtime)
 

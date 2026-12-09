@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.konan.target.Family
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import java.io.File
+import java.util.Properties
 
 internal fun <T> Project.tryGetClass(className: String): Class<T>? {
     val classLoader = buildscript.classLoader
@@ -43,7 +44,24 @@ val Project.hasJvm: Boolean get() = hasCommon || hasJvmAndNative || files.any { 
 val Project.hasNative: Boolean get() = hasCommon || hasJvmAndNative || hasNativeAndWeb || files.any { it.name == "native" }
 val Project.hasJs: Boolean get() = hasCommon || files.any { it.name == "js" }
 val Project.hasJvmAndNative: Boolean get() = hasCommon || files.any { it.name == "jvmAndNative" }
-val Project.hasWasmJs: Boolean get() = hasCommon || hasNativeAndWeb || files.any { it.name == "wasmJs" }
+
+// A module gets wasmJs if it has common, `wasmJs/` or `nativeAndWeb/` sources, unless its own gradle.properties sets
+// `aws.kotlin.wasmJs=false`. Some modules (such as those whose common code uses the CRT) cannot build for Wasm. The
+// file is read directly because Gradle passes a module's properties down to its child projects.
+val Project.hasWasmJs: Boolean get() = hasWasmJsSources && ownGradleProperty(WASM_JS_PROPERTY) != "false"
+
+private val Project.hasWasmJsSources: Boolean get() = hasCommon || hasNativeAndWeb || files.any { it.name == "wasmJs" }
+
+private const val WASM_JS_PROPERTY = "aws.kotlin.wasmJs"
+
+/** True when a per-module wasmJs setting is present but is neither "true" nor "false". */
+internal fun isInvalidWasmJsSetting(value: String?): Boolean = value != null && value != "true" && value != "false"
+
+private fun Project.ownGradleProperty(name: String): String? {
+    val file = File(projectDir, "gradle.properties")
+    if (!file.isFile) return null
+    return Properties().apply { file.inputStream().use(::load) }.getProperty(name)?.trim()
+}
 
 /** Code shared by native and web (wasmJs today, js later) targets; only for modules with a nativeAndWeb/ folder. */
 val Project.hasNativeAndWeb: Boolean get() = files.any { it.name == "nativeAndWeb" }
@@ -59,7 +77,7 @@ val Project.hasPosix: Boolean get() = hasNative || hasJvmAndNative || files.any 
  * Test if a project follows the convention and needs configured for KMP (used in handful of spots where we have a
  * subproject that is just a container for other projects but isn't a KMP project itself).
  */
-val Project.needsKmpConfigured: Boolean get() = hasCommon || hasJvm || hasNative || hasJs || hasJvmAndNative || hasWasmJs || hasNativeAndWeb || hasDesktop || hasLinux || hasApple || hasWindows || hasPosix
+val Project.needsKmpConfigured: Boolean get() = hasCommon || hasJvm || hasNative || hasJs || hasJvmAndNative || hasWasmJsSources || hasNativeAndWeb || hasDesktop || hasLinux || hasApple || hasWindows || hasPosix
 
 @OptIn(ExperimentalKotlinGradlePluginApi::class)
 fun Project.configureKmpTargets() {
@@ -146,7 +164,10 @@ fun Project.configureKmpTargets() {
 
         // FIXME Configure JS
 
-        if (hasWasmJs && WASM_ENABLED) {
+        if (WASM_ENABLED && isInvalidWasmJsSetting(ownGradleProperty(WASM_JS_PROPERTY))) {
+            logger.warn("$path: ignoring $WASM_JS_PROPERTY; it must be \"true\" or \"false\"")
+        }
+        if (WASM_ENABLED && hasWasmJs) {
             configureWasmJs()
         }
 
