@@ -52,7 +52,7 @@ val Project.hasWasmJs: Boolean get() = hasWasmJsSources && ownGradleProperty(WAS
 
 private val Project.hasWasmJsSources: Boolean get() = hasCommon || hasNativeAndWeb || files.any { it.name == "wasmJs" }
 
-const val WASM_JS_PROPERTY = "aws.kotlin.wasmJs"
+private const val WASM_JS_PROPERTY = "aws.kotlin.wasmJs"
 
 /** True when a per-module wasmJs setting is present but is neither "true" nor "false". */
 internal fun isInvalidWasmJsSetting(value: String?): Boolean = value != null && value != "true" && value != "false"
