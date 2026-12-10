@@ -46,7 +46,6 @@ internal val ALLOWED_KOTLIN_NATIVE_PUBLICATION_NAMES = setOf(
     "linuxArm64",
     "linuxX64",
     "macosArm64",
-    "macosX64",
     "mingwX64",
 )
 

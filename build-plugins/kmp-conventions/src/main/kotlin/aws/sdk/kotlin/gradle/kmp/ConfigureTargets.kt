@@ -189,9 +189,9 @@ fun Project.configureKmpTargets() {
 }
 
 /**
- * Kotlin/Native tests run only on a compatible host (e.g. `macosX64Test` and `iosX64Test` are skipped on Apple
- * silicon), but `check` still links their test executables. Skip those link tasks unless one is requested by name,
- * keeping test compilation.
+ * Kotlin/Native tests run only on a compatible host (e.g. `iosX64Test` is skipped on Apple silicon and
+ * `linuxArm64Test` on x64 Linux), but `check` still links their test executables. Skip those link tasks unless one is
+ * requested by name, keeping test compilation.
  */
 internal fun KotlinMultiplatformExtension.skipLinkingUnrunnableTests() {
     val requestedTasks = project.gradle.startParameter.taskNames.map { it.substringAfterLast(':') }.toSet()
@@ -299,7 +299,6 @@ fun Project.configureApple() {
 
 fun Project.configureMacos() {
     kotlin {
-        macosX64()
         macosArm64()
     }
 }
