@@ -43,6 +43,8 @@ fun Project.configureJarReduction(): Unit = configureReducedJars(classifierGroup
  * @param classifierGroup when set, publish the reduced JAR with the `optimized` classifier and register the tasks that
  * copy it over the published full-size JAR. When null, publish only the reduced JAR.
  */
+// TODO: Once no consumer calls configureJarReduction(group), remove it, drop classifierGroup and the
+//  replace*FullSizeJars tasks, and fold this into configureJarReduction()
 private fun Project.configureReducedJars(classifierGroup: String?) {
     val testLocalJarReplacementTasks = mutableSetOf<Task>()
     val mavenLocalJarReplacementTasks = mutableSetOf<Task>()
