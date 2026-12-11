@@ -47,7 +47,14 @@ runs:
         aws s3 cp s3://kotlin-sdk-build-tools/kat-releases/$kat_version/kat-$kat_version.zip ./kat.zip --no-progress
         
         echo "Unzipping kat tool"
-        unzip -qq ./kat.zip
+        if command -v unzip >/dev/null 2>&1; then
+          unzip -qq ./kat.zip
+        elif [ "$RUNNER_OS" = "Windows" ]; then
+          # Git for Windows >= 2.56.1.windows.2 no longer ships unzip.exe.
+          powershell.exe -NoProfile -NonInteractive -Command "Expand-Archive -LiteralPath 'kat.zip' -DestinationPath '.' -Force"
+        else
+          echo "unzip is required to extract kat" && exit 1
+        fi
         
         kat_binary_path="$kat_dir/kat-$kat_version/bin"
         echo "Appending \"$kat_binary_path\" to path"
