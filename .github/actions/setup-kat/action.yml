@@ -48,12 +48,13 @@ runs:
         
         echo "Unzipping kat tool"
         if command -v unzip >/dev/null 2>&1; then
-          unzip -qq ./kat.zip
+          unzip -qq -o ./kat.zip
         elif [ "$RUNNER_OS" = "Windows" ]; then
-          # Git for Windows >= 2.56.1.windows.2 no longer ships unzip.exe.
-          powershell.exe -NoProfile -NonInteractive -Command "Expand-Archive -LiteralPath 'kat.zip' -DestinationPath '.' -Force"
+          # Git for Windows no longer ships unzip.exe (actions/runner-images#15504).
+          powershell.exe -NoProfile -NonInteractive -Command "\$ProgressPreference = 'SilentlyContinue'; \$ErrorActionPreference = 'Stop'; Expand-Archive -LiteralPath 'kat.zip' -DestinationPath '.' -Force"
         else
-          echo "unzip is required to extract kat" && exit 1
+          echo "::error::unzip is required to extract kat"
+          exit 1
         fi
         
         kat_binary_path="$kat_dir/kat-$kat_version/bin"
@@ -61,4 +62,8 @@ runs:
         export PATH="$kat_binary_path:$PATH"
         echo "$kat_binary_path" >> $GITHUB_PATH
 
-        echo "Installed kat version $(kat version)" || (echo "Failed to execute kat command" && exit 1)
+        if ! kat_installed_version="$(kat version)"; then
+          echo "::error::Failed to execute kat command"
+          exit 1
+        fi
+        echo "Installed kat version $kat_installed_version"
