@@ -29,6 +29,10 @@ runs:
         Remove-Item -Force AWSCLIV2.msi
     - name: Set up kat
       shell: bash
+      env:
+        # Git Bash on Windows rewrites env values that look like POSIX paths, so a secret key starting with `/` reaches
+        # native programs such as aws.exe mangled.
+        MSYS2_ENV_CONV_EXCL: AWS_
       run: |
         kat_version=$(aws s3 ls s3://kotlin-sdk-build-tools/kat-releases/ | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -n 1)
         
