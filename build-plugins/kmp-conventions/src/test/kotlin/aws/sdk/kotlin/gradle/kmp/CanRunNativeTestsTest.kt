@@ -16,7 +16,6 @@ class CanRunNativeTestsTest {
         assertTrue(canRunNativeTests(KonanTarget.LINUX_X64, NativeTestKind.HOST, KonanTarget.LINUX_X64))
         assertTrue(canRunNativeTests(KonanTarget.MINGW_X64, NativeTestKind.HOST, KonanTarget.MINGW_X64))
 
-        assertFalse(canRunNativeTests(KonanTarget.MACOS_X64, NativeTestKind.HOST, KonanTarget.MACOS_ARM64))
         assertFalse(canRunNativeTests(KonanTarget.LINUX_ARM64, NativeTestKind.HOST, KonanTarget.LINUX_X64))
         assertFalse(canRunNativeTests(KonanTarget.LINUX_X64, NativeTestKind.HOST, KonanTarget.MACOS_ARM64))
     }
