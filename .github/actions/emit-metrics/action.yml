@@ -45,6 +45,10 @@ runs:
       run: kat version || ( echo "Cannot find kat in PATH ($PATH). Did you forget to run setup-kat first?" && exit 1 )
     - name: Emit Metrics
       shell: bash
+      env:
+        # Git Bash on Windows rewrites env values that look like POSIX paths, so a secret key starting with `/` reaches
+        # native programs such as kat mangled.
+        MSYS2_ENV_CONV_EXCL: AWS_
       run: |
         # Trim a string and echo the result
         trim() {
